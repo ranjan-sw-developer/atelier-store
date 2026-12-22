@@ -8,6 +8,13 @@
       "when": 1797690439992,
       "tag": "0000_cynical_the_fury",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797870179071,
+      "tag": "0001_first_obadiah_stane",
+      "breakpoints": true
     }
   ]
 }

@@ -12,6 +12,11 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  session: {
+    // Signed session snapshot in a cookie, so most page renders skip the session query.
+    // A revoked session can stay valid on other devices for up to this long.
+    cookieCache: { enabled: true, maxAge: 5 * 60 },
+  },
   // nextCookies must be the last plugin
   plugins: [nextCookies()],
 });

@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { BagIcon, SearchIcon, UserIcon } from "@/components/icons";
+import { Suspense } from "react";
+import { BagButton } from "@/components/cart/bag-button";
+import { BagCount } from "@/components/cart/bag-count";
+import { SearchIcon, UserIcon } from "@/components/icons";
 import { navigation } from "@/lib/sample-data";
 import { MobileMenu } from "./mobile-menu";
 
@@ -39,19 +42,13 @@ export function SiteHeader() {
             >
               <UserIcon />
             </Link>
-            <Link
-              href="/bag"
-              aria-label="Shopping bag, 0 items"
-              className="relative inline-flex size-11 items-center justify-center"
-            >
-              <BagIcon />
-              <span
-                className="absolute inset-x-0 top-[21px] text-center text-[0.5625rem] leading-none font-medium tabular-nums"
-                aria-hidden="true"
-              >
-                0
-              </span>
-            </Link>
+            <BagButton
+              count={
+                <Suspense fallback={null}>
+                  <BagCount />
+                </Suspense>
+              }
+            />
           </div>
         </div>
 

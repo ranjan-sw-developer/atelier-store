@@ -28,7 +28,7 @@ No test framework is configured yet.
 ## Architecture
 
 - **DB client** — `src/db/index.ts` creates a single Drizzle instance over the Neon **HTTP** driver (`drizzle-orm/neon-http`), passing the full `schema` so relational queries work. The HTTP driver does not support interactive transactions; switch to `drizzle-orm/neon-serverless` (WebSocket `Pool`) if those are needed.
-- **Schema** — `src/db/schema.ts` is the single entry point used by `drizzle.config.ts`, the Drizzle client and the Better Auth adapter. It only re-exports; tables live in sibling files (catalog: `src/db/catalog-schema.ts`). Better Auth tables don't exist yet: run `npm run auth:generate` (writes `src/db/auth-schema.ts`), then re-export that file from `schema.ts`.
+- **Schema** — `src/db/schema.ts` is the single entry point used by `drizzle.config.ts`, the Drizzle client and the Better Auth adapter. It only re-exports; tables live in sibling files (catalog: `src/db/catalog-schema.ts`). Better Auth tables live in the generated `src/db/auth-schema.ts` (`npm run auth:generate`; rerun after adding auth plugins, then `db:generate`).
 - **Database conventions**
   - Schema changes go through `db:generate` → review the SQL → `db:migrate`. Don't use `db:push`. Confirm the target database with the user before migrating or seeding.
   - Prices are integer cents. Stock is a single integer column on `products`; low/out-of-stock is derived in `src/lib/stock.ts`, never stored.
@@ -36,7 +36,7 @@ No test framework is configured yet.
   - The storefront reads products only through `src/lib/products.ts`, using `"use cache"` + `cacheLife("minutes")`. Displayed stock can therefore be stale; anything that sells or reserves stock must read it uncached.
   - Client components must not import values from `src/lib/products.ts` (it loads the database client).
   - `src/db/seed.ts` runs directly in Node, so its relative imports need `.ts` extensions. It must stay safe to rerun and never overwrite existing rows.
-- **Auth** — `src/lib/auth.ts` is the server-side Better Auth instance (Drizzle adapter, `provider: "pg"`, email/password enabled). `nextCookies()` must remain the **last** plugin so cookies set in server actions work. Mounted at `src/app/api/auth/[...all]/route.ts` via `toNextJsHandler`. Client-side use `authClient` from `src/lib/auth-client.ts`; server-side use `auth.api.*` with `headers()`.
+- **Auth** — `src/lib/auth.ts` is the server-side Better Auth instance (Drizzle adapter, `provider: "pg"`, email/password enabled). `nextCookies()` must remain the **last** plugin so cookies set in server actions work. Mounted at `src/app/api/auth/[...all]/route.ts` via `toNextJsHandler`. Client-side use `authClient` from `src/lib/auth-client.ts`; server-side use `auth.api.*` with `headers()`. Sign-in/up/out are Server Actions in `src/lib/auth-actions.ts`; read the session with `getSession()` from `src/lib/session.ts` (inside `<Suspense>`). The bag (`src/lib/cart.ts`) is a per-user cookie and every cart action requires a session.
 - **Config/env** — `drizzle.config.ts` loads `.env.local` then `.env` via dotenv (drizzle-kit doesn't read Next's env files on its own). Required vars are listed in `.env.example`: `DATABASE_URL` (Neon pooled URL), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL`. `.gitignore` ignores `.env*` except `.env.example`.
 
 ## Design system
